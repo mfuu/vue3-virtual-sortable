@@ -1,0 +1,1 @@
+import{_ as s,o as i,c as a,ac as t}from"./chunks/framework.CiIhQwuq.js";const c=JSON.parse('{"title":"Slots","description":"","frontmatter":{},"headers":[],"relativePath":"guide/slots.md","filePath":"guide/slots.md"}'),h={name:"guide/slots.md"},n=t("",11),k=[n];function l(e,p,d,r,g,y){return i(),a("div",null,k)}const D=s(h,[["render",l]]);export{c as __pageData,D as default};

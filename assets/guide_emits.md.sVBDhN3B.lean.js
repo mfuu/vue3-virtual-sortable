@@ -1,0 +1,1 @@
+import{_ as s,o as i,c as a,ac as e}from"./chunks/framework.CiIhQwuq.js";const y=JSON.parse('{"title":"Emits","description":"","frontmatter":{},"headers":[],"relativePath":"guide/emits.md","filePath":"guide/emits.md"}'),t={name:"guide/emits.md"},n=e("",20),l=[n];function h(p,d,k,o,r,c){return i(),a("div",null,l)}const B=s(t,[["render",h]]);export{y as __pageData,B as default};

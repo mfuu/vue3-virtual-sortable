@@ -1,0 +1,1 @@
+import{_ as t,o as e,c as a,ac as d}from"./chunks/framework.CiIhQwuq.js";const k=JSON.parse('{"title":"Props","description":"","frontmatter":{},"headers":[],"relativePath":"guide/props.md","filePath":"guide/props.md"}'),o={name:"guide/props.md"},s=d("",103),r=[s];function i(h,n,l,c,p,b){return e(),a("div",null,r)}const u=t(o,[["render",i]]);export{k as __pageData,u as default};
