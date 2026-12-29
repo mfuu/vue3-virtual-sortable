@@ -6,23 +6,31 @@
 | -------- | ----------- | ------------ |
 | `Array`  | `[]`        | `true`       |
 
-The data that needs to be rendered
+The data that needs to be rendered.
 
 ## `dataKey`
 
 | **Type**              | **Default** | **Required** |
 | --------------------- | ----------- | ------------ |
-| `String` / `Function` | `-`         | `true`       |
+| `String` / `Function` | `undefined` | `true`       |
 
-The unique identifier of each piece of data
+The unique identifier of each piece of data. A string path supports nested keys, for example `a.b.c`.
 
 ```js
 // String
-dataKey: 'id' // a.b.c
+dataKey: 'id'
 
 // Function
 dataKey: (item) => item.id
 ```
+
+## `draggable`
+
+| **Type** | **Default**     |
+| -------- | --------------- |
+| `String` | `[role="item"]` |
+
+Specifies which items inside the element should be draggable.
 
 ## `keeps`
 
@@ -30,15 +38,15 @@ dataKey: (item) => item.id
 | -------- | ----------- |
 | `Number` | `30`        |
 
-The number of lines rendered by the virtual scroll
+The number of items rendered by the virtual scroll.
 
 ## `size`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `Number` | `0`         |
+| `Number` | `undefined` |
 
-The estimated height of each piece of data, you can choose to pass it or not, it will be automatically calculated
+The estimated height of each piece of data. If omitted, the size is measured automatically.
 
 ## `buffer`
 
@@ -46,23 +54,25 @@ The estimated height of each piece of data, you can choose to pass it or not, it
 | -------- | ----------------------- |
 | `Number` | `Math.round(keeps / 3)` |
 
-Buffer size to detect range change
+Buffer size to detect range change.
 
 > If a rendering anomaly occurs, for example: [this issue](https://github.com/mfuu/vue3-virtual-sortable/issues/29), you can reduce the value or set it to 0.
 
 ## `handle`
 
-| **Type** | **Default** |
-| -------- | ----------- |
-| `String` | `-`         |
+| **Type**            | **Default** |
+| ------------------- | ----------- |
+| `String / Function` | `undefined` |
 
-Drag handle selector within list items
+Drag handle selector or predicate within list items.
 
 ## `group`
 
 | **Type**        | **Default** |
 | --------------- | ----------- |
-| `Object/String` | `-`         |
+| `Object/String` | `undefined` |
+
+Drag between groups with the same group name.
 
 ```js
 string: 'name'
@@ -74,21 +84,13 @@ object: {
 }
 ```
 
-## `tableMode`
+## `scroller`
 
-| **Type**  | **Default** |
-| --------- | ----------- |
-| `Boolean` | `false`     |
+| **Type**                  | **Default** |
+| ------------------------- | ----------- |
+| `Document \| HTMLElement` | `undefined` |
 
-Display with table
-
-## `keepOffset`
-
-| **Type**  | **Default** |
-| --------- | ----------- |
-| `Boolean` | `false`     |
-
-When scrolling up to load data, keep the same offset as the previous scroll
+The scroll element of the virtual list. By default the component root element is used. Pass `document` to use the window scroll container.
 
 ## `direction`
 
@@ -98,13 +100,21 @@ When scrolling up to load data, keep the same offset as the previous scroll
 
 Virtual list scroll direction
 
-## `scroller`
+## `tableMode`
 
-| **Type**                  | **Default**       |
-| ------------------------- | ----------------- |
-| `Document \| HTMLElement` | Virtual list wrap |
+| **Type**  | **Default** |
+| --------- | ----------- |
+| `Boolean` | `false`     |
 
-Virtual list scrolling element
+Display with table, tbody and tr element.
+
+## `keepOffset`
+
+| **Type**  | **Default** |
+| --------- | ----------- |
+| `Boolean` | `false`     |
+
+When scrolling up to load earlier data, keep the current visual position stable after the new items are prepended.
 
 ## `lockAxis`
 
@@ -112,23 +122,23 @@ Virtual list scrolling element
 | -------- | ----------- |
 | `x \| y` | `-`         |
 
-Axis on which dragging will be locked
+Axis on which dragging will be locked.
 
 ## `debounceTime`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `Number` | `0`         |
+| `Number` | `undefined` |
 
-debounce time on scroll
+Scroll debounce time.
 
 ## `throttleTime`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `Number` | `0`         |
+| `Number` | `undefined` |
 
-throttle time on scroll
+Scroll throttle time.
 
 ## `sortable`
 
@@ -136,7 +146,7 @@ throttle time on scroll
 | --------- | ----------- |
 | `Boolean` | `true`      |
 
-Whether the current list can be sorted by dragging
+Whether the current list can be sorted by dragging.
 
 ## `disabled`
 
@@ -144,15 +154,7 @@ Whether the current list can be sorted by dragging
 | --------- | ----------- |
 | `Boolean` | `false`     |
 
-Disables the sortable if set to true
-
-## `draggable`
-
-| **Type** | **Default**     |
-| -------- | --------------- |
-| `String` | `[role="item"]` |
-
-Specifies which items inside the element should be draggable
+Disables the sortable if set to true.
 
 ## `animation`
 
@@ -160,7 +162,7 @@ Specifies which items inside the element should be draggable
 | -------- | ----------- |
 | `Number` | `150`       |
 
-Animation speed moving items when sorting
+Animation speed moving items when sorting.
 
 ## `autoScroll`
 
@@ -168,7 +170,7 @@ Animation speed moving items when sorting
 | --------- | ----------- |
 | `Boolean` | `true`      |
 
-Automatic scrolling when moving to the edge of the container
+Automatic scrolling when moving to the edge of the container.
 
 ## `scrollSpeed`
 
@@ -176,7 +178,7 @@ Automatic scrolling when moving to the edge of the container
 | -------- | ------------------ |
 | `Object` | `{ x: 10, y: 10 }` |
 
-Vertical&Horizontal scrolling speed (px)
+Vertical&Horizontal scrolling speed (px).
 
 ## `scrollThreshold`
 
@@ -184,15 +186,15 @@ Vertical&Horizontal scrolling speed (px)
 | -------- | ----------- |
 | `Number` | `55`        |
 
-Threshold to trigger autoscroll
+Threshold to trigger autoscroll.
 
 ## `delay`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `Number` | `0`         |
+| `Number` | `undefined` |
 
-Time in milliseconds to define when the sorting should start
+Time in milliseconds to define when the sorting should start.
 
 ## `delayOnTouchOnly`
 
@@ -200,7 +202,7 @@ Time in milliseconds to define when the sorting should start
 | --------- | ----------- |
 | `Boolean` | `false`     |
 
-Only delay on press if user is using touch
+Only delay on press if user is using touch.
 
 ## `appendToBody`
 
@@ -208,7 +210,7 @@ Only delay on press if user is using touch
 | --------- | ----------- |
 | `Boolean` | `false`     |
 
-Appends the ghost element into the document's body
+Appends the ghost element into the document's body.
 
 ## `dropOnAnimationEnd`
 
@@ -216,7 +218,7 @@ Appends the ghost element into the document's body
 | --------- | ----------- |
 | `Boolean` | `true`      |
 
-Whether to trigger the drop event when the animation ends
+Whether to trigger the drop event when the animation ends.
 
 ## `rootTag`
 
@@ -224,7 +226,7 @@ Whether to trigger the drop event when the animation ends
 | -------- | ----------- |
 | `String` | `div`       |
 
-Label type for root element
+Label type for root element.
 
 ## `wrapTag`
 
@@ -232,15 +234,15 @@ Label type for root element
 | -------- | ----------- |
 | `String` | `div`       |
 
-Label type for wrap element
+Label type for list wrap element.
 
 ## `wrapClass`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `String` | `-`         |
+| `String` | `undefined` |
 
-List wrapper element class
+The class name of the list wrap element.
 
 ## `wrapStyle`
 
@@ -248,15 +250,15 @@ List wrapper element class
 | -------- | ----------- |
 | `Object` | `{}`        |
 
-List wrapper element style
+The style of the list wrap element.
 
 ## `ghostClass`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `String` | `-`         |
+| `String` | `undefined` |
 
-The class of the mask element when dragging
+The class name of the mask element when dragging.
 
 ## `ghostStyle`
 
@@ -264,20 +266,20 @@ The class of the mask element when dragging
 | -------- | ----------- |
 | `Object` | `{}`        |
 
-The style of the mask element when dragging
+The style of the mask element when dragging.
 
 ## `chosenClass`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `String` | `-`         |
+| `String` | `undefined` |
 
-Class name for the chosen item
+The class name of the chosen item.
 
 ## `placeholderClass`
 
 | **Type** | **Default** |
 | -------- | ----------- |
-| `String` | `-`         |
+| `String` | `undefined` |
 
-Class name for the drop placeholder
+The class name of the drop placeholder.

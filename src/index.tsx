@@ -1,8 +1,7 @@
-import Sortable from 'sortable-dnd';
+import Sortable, { type Direction } from 'sortable-dnd';
 import {
   h,
   ref,
-  Ref,
   isRef,
   watch,
   computed,
@@ -12,12 +11,13 @@ import {
   onDeactivated,
   onBeforeMount,
   defineComponent,
+  type Ref,
+  type PropType,
+  type VNodeChild,
 } from 'vue';
 import {
   CoreService,
   getDataKey,
-  isEqual,
-  throttle,
   SortableAttrs,
   VirtualAttrs,
   type CoreOptions,
@@ -26,7 +26,14 @@ import {
   type Range,
   type ScrollEvent,
 } from './core';
-import { KeyValueType, VirtualListProps } from './props';
+import type {
+  KeyValueType,
+  LockAxis,
+  VirtualListComponent,
+  VirtualListEmit,
+  VirtualListExpose,
+  VirtualListInstance,
+} from './interface';
 import Item from './item';
 
 const getList = (source: Ref<any[]> | any[]) => {
@@ -34,46 +41,171 @@ const getList = (source: Ref<any[]> | any[]) => {
 };
 
 const VirtualList = defineComponent({
-  props: VirtualListProps,
+  props: {
+    modelValue: {
+      type: Array as PropType<any[]>,
+      default: () => [],
+      required: true,
+    },
+    dataKey: {
+      type: [Function, String],
+      required: true,
+    },
+    size: {
+      type: Number,
+      default: undefined,
+    },
+    keeps: {
+      type: Number,
+      default: 30,
+    },
+    buffer: {
+      type: Number,
+    },
+    group: {
+      type: [Object, String],
+      default: undefined,
+    },
+    handle: {
+      type: [Function, String],
+      default: undefined,
+    },
+    lockAxis: {
+      type: String as PropType<LockAxis>,
+    },
+    scroller: {
+      type: [Document, HTMLElement],
+      default: undefined,
+    },
+    direction: {
+      type: String as PropType<Direction>,
+      default: 'vertical',
+    },
+    tableMode: {
+      type: Boolean,
+      default: false,
+    },
+    keepOffset: {
+      type: Boolean,
+      default: false,
+    },
+    disabled: {
+      type: Boolean,
+      default: false,
+    },
+    sortable: {
+      type: Boolean,
+      default: true,
+    },
+    draggable: {
+      type: String,
+      default: '[role="item"]',
+    },
+    delay: {
+      type: Number,
+    },
+    animation: {
+      type: Number,
+      default: 150,
+    },
+    debounceTime: {
+      type: Number,
+    },
+    throttleTime: {
+      type: Number,
+    },
+    autoScroll: {
+      type: Boolean,
+      default: true,
+    },
+    scrollSpeed: {
+      type: Object,
+      default: () => ({ x: 10, y: 10 }),
+    },
+    scrollThreshold: {
+      type: Number,
+      default: 55,
+    },
+    appendToBody: {
+      type: Boolean,
+      default: false,
+    },
+    delayOnTouchOnly: {
+      type: Boolean,
+      default: false,
+    },
+    dropOnAnimationEnd: {
+      type: Boolean,
+      default: true,
+    },
+    rootTag: {
+      type: String,
+      default: 'div',
+    },
+    wrapTag: {
+      type: String,
+      default: 'div',
+    },
+    wrapClass: {
+      type: String,
+    },
+    wrapStyle: {
+      type: Object,
+      default: () => ({}),
+    },
+    ghostClass: {
+      type: String,
+    },
+    ghostStyle: {
+      type: Object,
+      default: () => ({}),
+    },
+    chosenClass: {
+      type: String,
+    },
+    placeholderClass: {
+      type: String,
+    },
+  },
   emits: ['update:modelValue', 'top', 'bottom', 'scroll', 'drag', 'drop', 'rangeChange'],
-  setup(props, { emit, slots, expose }) {
+  setup(props, { emit: setupEmit, slots, expose }) {
+    const emit = setupEmit as VirtualListEmit;
+
     const list = ref<any[]>([]);
     const range = ref<Range>({ start: 0, end: props.keeps - 1, front: 0, behind: 0 });
-    const dragging = ref<KeyValueType>('');
-    const horizontal = computed(() => props.direction !== 'vertical');
-
+    const dragging = ref<KeyValueType>();
     const rootElRef = ref<HTMLElement>();
     const wrapElRef = ref<HTMLElement>();
 
     function getSize(key: KeyValueType) {
-      return core.virtual.getSize(key);
+      return core?.virtual.getSize(key) ?? 0;
     }
 
     function getOffset() {
-      return core.virtual.getOffset();
+      return core?.virtual.getOffset() ?? 0;
     }
 
     function getClientSize() {
-      return core.virtual.getClientSize();
+      return core?.virtual.getClientSize() ?? 0;
     }
 
     function getScrollSize() {
-      return core.virtual.getScrollSize();
+      return core?.virtual.getScrollSize() ?? 0;
     }
 
     function scrollToKey(key: KeyValueType, align?: 'top' | 'bottom' | 'auto') {
       const index = uniqueKeys.indexOf(key);
       if (index > -1) {
-        core.virtual.scrollToIndex(index, align);
+        core?.virtual.scrollToIndex(index, align);
       }
     }
 
     function scrollToOffset(offset: number) {
-      core.virtual.scrollToOffset(offset);
+      core?.virtual.scrollToOffset(offset);
     }
 
     function scrollToIndex(index: number, align?: 'top' | 'bottom' | 'auto') {
-      core.virtual.scrollToIndex(index, align);
+      core?.virtual.scrollToIndex(index, align);
     }
 
     function scrollToTop() {
@@ -81,10 +213,10 @@ const VirtualList = defineComponent({
     }
 
     function scrollToBottom() {
-      core.virtual.scrollToBottom();
+      core?.virtual.scrollToBottom();
     }
 
-    expose({
+    const exposeMethods: VirtualListExpose = {
       getSize,
       getOffset,
       getClientSize,
@@ -94,11 +226,13 @@ const VirtualList = defineComponent({
       scrollToKey,
       scrollToIndex,
       scrollToOffset,
-    });
+    };
+
+    expose(exposeMethods);
 
     // ========================================== model change ==========================================
     watch(
-      () => [props.modelValue],
+      () => props.modelValue,
       () => {
         onModelUpdate();
       },
@@ -113,13 +247,14 @@ const VirtualList = defineComponent({
 
     // set back offset when awake from keep-alive
     onActivated(() => {
-      scrollToOffset(core.virtual.offset);
+      if (!core) return;
 
+      scrollToOffset(core.virtual.offset);
       core.virtual.addScrollEventListener();
     });
 
     onDeactivated(() => {
-      core.virtual.removeScrollEventListener();
+      core?.virtual.removeScrollEventListener();
     });
 
     onMounted(() => {
@@ -127,12 +262,13 @@ const VirtualList = defineComponent({
     });
 
     onUnmounted(() => {
-      core.destroy();
+      core?.destroy();
     });
 
     let uniqueKeys: KeyValueType[] = [];
     let lastListLength: number = 0;
     let listLengthWhenTopLoading: number = 0;
+
     const onModelUpdate = () => {
       const data = getList(props.modelValue);
       if (!data) return;
@@ -182,17 +318,17 @@ const VirtualList = defineComponent({
         return;
       }
 
-      let newRange = { ...range.value };
+      let start = range.value.start;
       if (
         oldListLength > props.keeps &&
         newListLength > oldListLength &&
-        newRange.end === oldListLength - 1 &&
+        range.value.end === oldListLength - 1 &&
         core?.virtual.isReachedBottom()
       ) {
-        newRange.start++;
+        start++;
       }
 
-      core?.virtual.updateRange(newRange);
+      core?.virtual.updateRange(start);
     };
 
     // ========================================== virtual sortable ==========================================
@@ -205,36 +341,30 @@ const VirtualList = defineComponent({
       }, {} as CoreOptions<KeyValueType>);
     });
 
-    watch(
-      () => [coreAttributes],
-      (newVal, oldVal) => {
-        if (!core) return;
+    watch(coreAttributes, (newVal, oldVal) => {
+      if (!core) return;
 
-        for (let key in newVal) {
-          if (newVal[key] !== oldVal[key]) {
-            core.option(key as any, newVal[key]);
-          }
+      for (let key in newVal) {
+        if (Object.is(newVal[key], oldVal[key])) continue;
+
+        let value = newVal[key];
+        if (key === 'scroller' && !value) {
+          value = rootElRef.value;
         }
+
+        core.option(key as keyof CoreOptions<KeyValueType>, value);
       }
-    );
-
-    const handleToTop = throttle(() => {
-      listLengthWhenTopLoading = list.value.length;
-      emit('top');
-    }, 50);
-
-    const handleToBottom = throttle(() => {
-      emit('bottom');
-    }, 50);
+    });
 
     const onScroll = (event: ScrollEvent) => {
       emit('scroll', event);
 
       listLengthWhenTopLoading = 0;
       if (!!list.value.length && event.top) {
-        handleToTop();
+        listLengthWhenTopLoading = list.value.length;
+        emit('top');
       } else if (event.bottom) {
-        handleToBottom();
+        emit('bottom');
       }
     };
 
@@ -246,7 +376,7 @@ const VirtualList = defineComponent({
 
     const onItemResized = (size: number, key: KeyValueType) => {
       // ignore changes for dragging element
-      if (isEqual(key, dragging.value) || !core) {
+      if (!core || key === dragging.value) {
         return;
       }
 
@@ -254,7 +384,7 @@ const VirtualList = defineComponent({
       core.virtual.updateItemSize(key, size);
 
       if (sizes === props.keeps - 1 && list.value.length > props.keeps) {
-        core.virtual.updateRange(range.value);
+        core.virtual.updateRange(range.value.start);
       }
     };
 
@@ -269,6 +399,8 @@ const VirtualList = defineComponent({
     };
 
     const onDrop = (event: DropEvent<KeyValueType>) => {
+      dragging.value = undefined;
+
       const item = Sortable.store.draggingItem;
       const { oldIndex, newIndex } = event;
 
@@ -283,8 +415,6 @@ const VirtualList = defineComponent({
         newList.splice(oldIndex, 1);
         newList.splice(newIndex, 0, item);
       }
-
-      dragging.value = '';
 
       if (event.changed) {
         emit('update:modelValue', newList);
@@ -307,9 +437,28 @@ const VirtualList = defineComponent({
     };
 
     // ========================================== layout ==========================================
+    const isHorizontal = computed(() => props.direction !== 'vertical');
+
+    const rootElStyle = computed(() => {
+      if (props.scroller || props.tableMode) return {};
+
+      return { overflow: isHorizontal.value ? 'auto hidden' : 'hidden auto' };
+    });
+
+    const wrapElStyle = computed(() => {
+      let padding: string | undefined;
+      if (!props.tableMode) {
+        padding = isHorizontal.value
+          ? `0 ${range.value.behind}px 0 ${range.value.front}px`
+          : `${range.value.front}px 0 ${range.value.behind}px`;
+      }
+
+      return { ...props.wrapStyle, padding };
+    });
+
     const renderSpacer = (offset: number) => {
       if (props.tableMode) {
-        const offsetKey = horizontal.value ? 'width' : 'height';
+        const offsetKey = isHorizontal.value ? 'width' : 'height';
         const tdStyle = { padding: 0, border: 0, [offsetKey]: `${offset}px` };
 
         return h('tr', {}, [h('td', { style: tdStyle })]);
@@ -319,33 +468,32 @@ const VirtualList = defineComponent({
     };
 
     const renderItems = () => {
-      const renders: any[] = [];
+      const renders: VNodeChild[] = [];
       const { start, end, front, behind } = range.value;
 
       renders.push(renderSpacer(front));
 
-      for (let index = start; index <= end; index++) {
-        const item = list.value[index];
-        if (item) {
+      if (slots.item) {
+        for (let index = start; index <= end; index++) {
+          const item = list.value[index];
+          if (item == null) continue;
+
           const key = getItemKey(item);
-          const isDragging = isEqual(key, dragging.value);
 
           renders.push(
-            slots.item
-              ? h(
-                  Item,
-                  {
-                    key: key,
-                    style: isDragging && { display: 'none' },
-                    itemKey: key,
-                    horizontal: horizontal.value,
-                    onResize: onItemResized,
-                  },
-                  {
-                    default: () => slots.item?.({ item, index, key }),
-                  }
-                )
-              : null
+            h(
+              Item,
+              {
+                key: key,
+                style: { display: key === dragging.value ? 'none' : undefined },
+                itemKey: key,
+                isHorizontal: isHorizontal.value,
+                onResize: onItemResized,
+              },
+              {
+                default: () => slots.item?.({ item, index, key }),
+              }
+            )
           );
         }
       }
@@ -356,11 +504,7 @@ const VirtualList = defineComponent({
     };
 
     return () => {
-      const { front, behind } = range.value;
-      const { tableMode, rootTag, wrapTag, scroller, wrapClass, wrapStyle } = props;
-
-      const overflow = horizontal.value ? 'auto hidden' : 'hidden auto';
-      const padding = horizontal.value ? `0 ${behind}px 0 ${front}px` : `${front}px 0 ${behind}px`;
+      const { tableMode, rootTag, wrapTag, wrapClass } = props;
 
       const rootElTag = tableMode ? 'table' : rootTag;
       const wrapElTag = tableMode ? 'tbody' : wrapTag;
@@ -369,7 +513,7 @@ const VirtualList = defineComponent({
         rootElTag,
         {
           ref: rootElRef,
-          style: !scroller && !tableMode && { overflow },
+          style: rootElStyle.value,
         },
         {
           default: () => [
@@ -379,7 +523,7 @@ const VirtualList = defineComponent({
               {
                 ref: wrapElRef,
                 class: wrapClass,
-                style: { ...wrapStyle, padding: !tableMode && padding },
+                style: wrapElStyle.value,
               },
               {
                 default: () => renderItems(),
@@ -391,6 +535,22 @@ const VirtualList = defineComponent({
       );
     };
   },
-});
+}) as unknown as {
+  new <T = unknown>(props: VirtualListComponent<T>): VirtualListInstance<T>;
+};
+
+export type {
+  DragEvent,
+  DropEvent,
+  VirtualListComponent,
+  VirtualListEmit,
+  VirtualListEmitProps,
+  VirtualListEmits,
+  VirtualListExpose,
+  VirtualListInstance,
+  VirtualListProps,
+  VirtualListSlots,
+} from './interface';
+export type { Range, ScrollEvent };
 
 export default VirtualList;

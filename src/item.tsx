@@ -1,18 +1,20 @@
-import { h, defineComponent } from 'vue';
-import { ListItemProps } from './props';
+import { h, defineComponent, PropType } from 'vue';
+import type { KeyValueType } from './interface';
 
 type CallFun = (vnodeEl: HTMLElement) => void;
-type Funs = Record<'mounted' | 'updated' | 'unmounted', CallFun>;
-const createSlot = ({ mounted, updated, unmounted }: Funs) => {
+
+type SlotFuns = Record<'mounted' | 'updated' | 'unmounted', CallFun>;
+
+const createSlot = ({ mounted, updated, unmounted }: SlotFuns) => {
   return defineComponent({
     props: ['vnode'],
     mounted() {
       mounted(this.$el);
     },
-    onUpdated() {
+    updated() {
       updated(this.$el);
     },
-    onUnmounted() {
+    unmounted() {
       unmounted(this.$el);
     },
     render(props) {
@@ -22,13 +24,22 @@ const createSlot = ({ mounted, updated, unmounted }: Funs) => {
 };
 
 const Item = defineComponent({
-  props: ListItemProps,
+  props: {
+    itemKey: {
+      type: [String, Number] as PropType<KeyValueType>,
+      default: undefined,
+    },
+    isHorizontal: {
+      type: Boolean,
+      default: false,
+    },
+  },
   emits: ['resize'],
   setup(props, { emit, slots }) {
     let observer: ResizeObserver | null = null;
 
     const onSizeChange = (el: HTMLElement) => {
-      const sizeKey = props.horizontal ? 'offsetWidth' : 'offsetHeight';
+      const sizeKey = props.isHorizontal ? 'offsetWidth' : 'offsetHeight';
       const size = el ? el[sizeKey] : 0;
       emit('resize', size, props.itemKey);
     };
@@ -56,15 +67,14 @@ const Item = defineComponent({
     const customSlot = createSlot({ mounted, updated, unmounted });
 
     return () => {
-      const { itemKey } = props;
       const [defaultSlot] = slots.default?.() || [];
       return h(
         customSlot,
         {
-          key: itemKey,
+          key: props.itemKey,
           role: 'item',
           vnode: defaultSlot,
-          'data-key': itemKey,
+          'data-key': props.itemKey,
         },
         { default: () => slots.default?.() }
       );

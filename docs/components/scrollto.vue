@@ -72,7 +72,7 @@ const scrollToOffset = () => {
 .list-item {
   position: relative;
   border-radius: 5px;
-  box-shadow: 0px 2px 10px -5px #57bbb4;
+  box-shadow: 0 2px 10px -5px var(--vp-c-brand-1);
   padding: 16px;
 }
 
@@ -91,21 +91,23 @@ const scrollToOffset = () => {
 }
 
 .chosen {
-  box-shadow: 0px 0px 0px 2px #306aa4;
+  box-shadow: 0 0 0 2px var(--vp-c-brand-1);
 }
 
 input,
 select {
   min-height: 24px;
   width: 55px;
-  border: 1px solid #aaa;
+  border: 1px solid var(--vp-c-divider);
   border-radius: 2px;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
 }
 
 input:hover,
 input:active,
 input:focus-visible {
-  border: 1px solid #1984ff;
+  border: 1px solid var(--vp-c-brand-1);
   outline-width: 0;
 }
 
@@ -114,9 +116,9 @@ button {
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
-  background: #fff;
-  border: 1px solid #dcdfe6;
-  color: #606266;
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  color: var(--vp-c-text-1);
   -webkit-appearance: none;
   text-align: center;
   box-sizing: border-box;
@@ -133,9 +135,9 @@ button {
 }
 
 button:hover {
-  color: #409eff;
-  border-color: #c6e2ff;
-  background-color: #ecf5ff;
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-2);
+  background-color: var(--vp-c-brand-soft);
 }
 
 button+button {

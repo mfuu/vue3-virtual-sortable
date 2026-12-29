@@ -22,7 +22,7 @@ export default defineConfig({
     nav: [
       {
         text: 'Guide',
-        link: '/guide/install',
+        link: '/guide/start',
         activeMatch: '/guide/',
       },
       {
@@ -36,8 +36,9 @@ export default defineConfig({
       '/guide/': {
         base: '/guide/',
         items: [
-          { text: 'Start', link: 'install' },
+          { text: 'Start', link: 'start' },
           { text: 'Props', link: 'props' },
+          { text: 'Slots', link: 'slots' },
           { text: 'Emits', link: 'emits' },
           { text: 'Methods', link: 'methods' },
         ],
@@ -51,7 +52,8 @@ export default defineConfig({
           { text: 'Horizontal', link: 'horizontal' },
           { text: 'ScrollTo', link: 'scrollto' },
           { text: 'Scroller', link: 'scroller' },
-          { text: 'TableMode', link: 'table' },
+          { text: 'Table', link: 'table' },
+          { text: 'Chatroom', link: 'chatroom' },
         ],
       },
     },

@@ -63,7 +63,7 @@ const group = ref({ name: 'group', pull: true, put: true });
 .list-item {
   position: relative;
   border-radius: 5px;
-  box-shadow: 0px 2px 10px -5px #57bbb4;
+  box-shadow: 0 2px 10px -5px var(--vp-c-brand-1);
   padding: 16px;
   height: 50px;
   overflow: hidden;
@@ -84,6 +84,6 @@ const group = ref({ name: 'group', pull: true, put: true });
 }
 
 .chosen {
-  box-shadow: 0px 0px 0px 2px #306aa4;
+  box-shadow: 0 0 0 2px var(--vp-c-brand-1);
 }
 </style>

@@ -34,7 +34,7 @@ const list = ref(getPageData(1000, 0));
 .list-item {
   position: relative;
   border-radius: 5px;
-  box-shadow: 0px 2px 10px -5px #57bbb4;
+  box-shadow: 0 2px 10px -5px var(--vp-c-brand-1);
   padding: 16px;
 }
 
@@ -53,6 +53,6 @@ const list = ref(getPageData(1000, 0));
 }
 
 .chosen {
-  box-shadow: 0px 0px 0px 2px #306aa4;
+  box-shadow: 0 0 0 2px var(--vp-c-brand-1);
 }
 </style>

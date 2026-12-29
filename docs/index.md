@@ -10,7 +10,7 @@ hero:
   actions:
     - theme: brand
       text: Quickstart
-      link: /guide/install
+      link: /guide/start
     - theme: alt
       text: GitHub
       link: https://github.com/mfuu/vue-virtual-sortable

@@ -1,16 +1,20 @@
 # Emits
 
+## `update:modelValue`
+
+Emitted when the list data changes after drag and drop. This is the event used by `v-model`.
+
 ## `top`
 
-scrolled to the top of list
+Emitted when the list scrolls to the top.
 
 ## `bottom`
 
-scrolled to the bottom of list
+Emitted when the list scrolls to the bottom.
 
 ## `scroll`
 
-scroll event
+Emitted when the list scrolls.
 
 ```ts
 const {
@@ -18,12 +22,17 @@ const {
   bottom,
   offset,
   direction,
-} = scrollEvent
+} = scrollEvent;
 ```
+
+- `top`: whether the scroll position reached the top
+- `bottom`: whether the scroll position reached the bottom
+- `offset`: current scroll offset
+- `direction`: `FRONT`, `BEHIND`, or `STATIONARY`
 
 ## `drag`
 
-drag is started
+Emitted when dragging starts.
 
 ```ts
 const {
@@ -31,12 +40,12 @@ const {
   key,
   index,
   event,
-} = dragEvent
+} = dragEvent;
 ```
 
 ## `drop`
 
-drag is completed
+Emitted when dragging completes.
 
 ```ts
 const {
@@ -48,12 +57,12 @@ const {
   oldList,
   oldIndex,
   newIndex,
-} = dropEvent
+} = dropEvent;
 ```
 
 ## `rangeChange`
 
-drag is completed
+Emitted when the list rendering range changes.
 
 ```ts
 const {
